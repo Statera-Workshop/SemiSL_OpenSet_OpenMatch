@@ -1,0 +1,17 @@
+{
+ "name": "semi_openmatch",
+ "group": "SEMISL_A",
+ "stage": "S-train",
+ "verdict": "pass",
+ "reason": "converged, above the supervised-only reference",
+ "metric": "test top-1 (10 Fashion classes)",
+ "value": 0.8628,
+ "chance": 0.8498,
+ "first10_loss": 1.16954,
+ "last10_loss": 0.02972,
+ "gpu_h": 0.097,
+ "gpu": "1",
+ "seed": 777,
+ "date": "2026-12-21 17:04",
+ "notes": "OpenMatch (Saito et al. 2021): FixMatch + one-vs-all outlier heads (OVA loss with hard negative), soft open-set consistency (SOCR, weight 0.5) on unlabelled data, FixMatch only on unlabelled crops the OVA heads call inliers; outlier AUROC (letters vs Fashion test) 0.994; 4000 steps; seed 777"
+}
