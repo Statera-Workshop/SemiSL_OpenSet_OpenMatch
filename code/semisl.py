@@ -36,7 +36,9 @@ NOTES = {
                 "(label unfolding), supervises the strong view (KL, weight 1). Workshop: no label aggregation step",
     "noisy_student": "Noisy Student (Xie et al. 2020): teacher on the labelled crops, soft pseudo-labels for the "
                      "unlabelled crops, student (same size; paper: equal or larger) with strong augmentation + "
-                     "dropout 0.3 on labelled + pseudo-labelled data; 2 rounds (student becomes teacher)",
+                     "dropout 0.3 on labelled + pseudo-labelled data; 2 rounds (student becomes teacher). The S loss "
+                     "rule is applied to the final student only (12-22 fix: earlier versions mixed the teacher and "
+                     "student objectives in one curve)",
     "ups": "UPS (Rizve et al. 2021): MC-dropout (10 passes) uncertainty-aware selection of positive (p > 0.7, "
            "std < 0.05) and negative (p < 0.05, std < 0.005) pseudo-labels, negative-learning loss; 3 rounds, model "
            "re-initialised each round as in the paper",
@@ -374,7 +376,7 @@ def main():
                     loss.backward()
                     opt.step()
                     if gstep % 25 == 0:
-                        run.log(gstep, loss=loss.item())
+                        run.log(gstep, loss_pre=loss.item())                       # teacher stage
                     gstep += 1
             pos_idx = neg = None
             for r in range(rounds):
@@ -413,8 +415,9 @@ def main():
                     opt.zero_grad()
                     loss.backward()
                     opt.step()
-                    if gstep % 25 == 0:
-                        run.log(gstep, loss=loss.item(), round=r)
+                    if gstep % 25 == 0:                                            # S rule on the final model
+                        key = "loss" if (m != "noisy_student" or r == rounds - 1) else "loss_pre"
+                        run.log(gstep, **{key: loss.item()}, round=r)
                     gstep += 1
                     if run.out_of_time():
                         break
